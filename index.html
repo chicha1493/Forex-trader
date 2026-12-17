@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forex Trader — ژورنال معاملات</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#050a1c">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Forex Trader">
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#050a1c;--bg2:#0e1c3d;--glass:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--tx:#f2e6c8;--dim:#a9b0c4;--gold:#ffb648;--pos:#4ade80;--neg:#ff6b6b;--r:16px}
+*{box-sizing:border-box;margin:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;color:var(--tx);min-height:100vh;background:radial-gradient(120% 60% at 50% -10%,#233457 0,var(--bg2) 45%,var(--bg1) 100%) fixed;padding:16px 12px 40px}
+.wrap{max-width:980px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:18px;font-weight:800}
+.mon{display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:3px}
+.mon button{background:none;border:0;color:var(--gold);font-size:18px;width:32px;height:32px;border-radius:50%;cursor:pointer}
+.mon button:hover{background:rgba(255,182,72,.15)}
+.mon b{font-size:13px;min-width:92px;text-align:center}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg i{position:absolute;top:4px;bottom:4px;width:calc((100% - 8px)/3);right:4px;transform:translateX(calc(var(--i,0)*-100%));border-radius:10px;background:linear-gradient(180deg,#ffc766,#e0973f);transition:transform .28s cubic-bezier(.4,.1,.2,1)}
+input:disabled{opacity:.6}
+.seg button{position:relative;z-index:1;background:none;border:0;padding:10px;font:inherit;font-weight:600;font-size:13.5px;color:var(--dim);cursor:pointer;transition:color .2s}
+.seg button.on{color:#2a1608}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.k{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:10px 6px;text-align:center}
+.k b{display:block;font-size:16px;font-weight:800;direction:ltr}
+.k small{font-size:10.5px;color:var(--dim)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;backdrop-filter:blur(6px)}
+.card h3{font-size:13px;color:var(--gold);margin-bottom:10px;font-weight:800}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:10.5px;color:var(--dim);font-weight:600;padding:0 2px 8px}
+td{padding:3px 2px;text-align:center;vertical-align:middle}
+td.d{font-size:12.5px;font-weight:600;text-align:right;line-height:1.3;width:84px}
+td.d small{display:block;font-size:10px;color:var(--dim);font-weight:400}
+tr.row+tr.row td{border-top:1px solid rgba(255,255,255,.04)}
+input{width:100%;min-width:0;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:9px;color:var(--tx);font:inherit;font-size:13px;text-align:center;padding:7px 2px;direction:ltr;outline:0;transition:border .15s,box-shadow .15s}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,182,72,.18)}
+input.w{border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.08)}
+input.l{border-color:rgba(255,107,107,.45);background:rgba(255,107,107,.08)}
+input.n{opacity:.55}
+td.tt,td.pc,td.pp{font-size:13px;font-weight:800;direction:ltr}
+td.pc,td.pp{font-weight:600}
+td.lt{width:70px}
+.tc{position:relative;width:72px;margin:auto;direction:ltr}
+.sg{position:absolute;left:5px;top:16px;transform:translateY(-50%);width:16px;text-align:center;font-size:15px;font-weight:800;color:var(--dim);cursor:pointer;user-select:none;z-index:1;line-height:1}
+.sg.p{color:var(--pos)}.sg.m{color:var(--neg)}.sg.h{display:none}.sg:hover{filter:brightness(1.4)}
+input.t{width:72px;padding-left:22px;text-align:left}
+input.lq{width:72px;margin-top:3px;padding:2px 2px 2px 24px;font-size:11px;text-align:left;background:transparent;border-style:dashed;color:var(--dim)}
+.lb{position:absolute;left:6px;bottom:5px;font-size:9px;color:var(--dim);pointer-events:none}input.lot{width:52px}
+tr.row.nt td.d{opacity:.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.ring{display:flex;align-items:center;gap:14px}
+.ring svg{width:92px;height:92px;flex:none}
+.ring div{font-size:12px;line-height:1.9;color:var(--dim)}.ring div b{color:var(--tx)}
+.tbl td,.tbl th{padding:6px 4px;font-size:12px}.tbl td{border-top:1px solid rgba(255,255,255,.06);direction:ltr}
+.note{font-size:11.5px;color:var(--dim);line-height:1.9;margin-top:8px}
+.hide{display:none}
+.lk{background:none;border:0;color:var(--dim);font:inherit;font-size:10.5px;cursor:pointer;text-decoration:underline;padding:0;margin-inline-start:6px}.lk:hover{color:var(--gold)}
+.stg .k{position:relative}
+.cr{position:absolute;top:4px;left:7px;font-size:9.5px;color:var(--dim);font-weight:400;opacity:.85;direction:rtl;pointer-events:auto}
+.stg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.stg .k b{font-size:15px}
+.gl{font-size:11px;color:var(--dim);margin:2px 0 6px;font-weight:600}
+.pane{animation:f .3s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}}
+.cell{position:relative;height:36px;width:100%;max-width:130px;margin:auto;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;justify-content:center;direction:ltr;font-size:13.5px;font-weight:700;transition:border .15s,background .15s}
+.cell.e{border-style:dashed;border-color:rgba(255,255,255,.2);background:rgba(0,0,0,.12)}
+.cell.w{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.45);color:var(--pos)}
+.cell.l{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.45);color:var(--neg)}
+.cell.n{color:var(--dim);font-weight:400}
+.cell:hover,.cell.e:hover{border-color:var(--gold)}
+.cell{overflow:hidden}
+.lt,.sb{flex:0 0 22%;align-self:stretch;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:600;font-size:10.5px;color:var(--dim);background:rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.2)}
+.lt{border-right:0;border-left:1px solid rgba(255,255,255,.2)}
+.sb{font-size:15px;font-weight:800}
+.cell.w .sb,.cell.w .vl{color:var(--pos)}.cell.l .sb,.cell.l .vl{color:var(--neg)}
+.cell.w .sb{background:rgba(74,222,128,.16)}.cell.l .sb{background:rgba(255,107,107,.16)}
+.vl{flex:1;text-align:center}
+#pop{position:absolute;z-index:9;width:232px;background:#15224a;border:1px solid var(--gold);border-radius:14px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.55);display:none}
+#pop::before{content:"";position:absolute;top:-7px;left:50%;margin-left:-6px;width:12px;height:12px;background:#15224a;border-left:1px solid var(--gold);border-top:1px solid var(--gold);transform:rotate(45deg)}
+.sgn{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.sgn button{font:inherit;font-weight:700;font-size:13px;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--dim);cursor:pointer}
+.sgn button.pos.on{background:rgba(74,222,128,.18);border-color:var(--pos);color:var(--pos)}
+.sgn button.neg.on{background:rgba(255,107,107,.18);border-color:var(--neg);color:var(--neg)}
+.row2{display:grid;grid-template-columns:1fr 78px;gap:8px;margin-bottom:10px}
+.row2 label{font-size:10.5px;color:var(--dim);display:flex;flex-direction:column;gap:3px}
+.act{display:flex;gap:6px}
+.act button{flex:1;font:inherit;font-size:11.5px;padding:7px 4px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--dim);cursor:pointer}
+.act button.go{flex:1.4;background:linear-gradient(180deg,#ffc766,#e0973f);color:#2a1608;font-weight:700;border:0}
+
+.bk{padding:10px 12px!important}
+.bk .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.bk .hd b{font-size:13px;color:var(--gold)}
+.bk .st{font-size:11px;color:var(--pos)}
+.bk .r{display:flex;gap:6px;align-items:center}
+.bk button{font:inherit;font-size:12px;font-weight:600;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--tx);cursor:pointer;white-space:nowrap;flex:1}
+.bk button.pri{background:linear-gradient(180deg,#ffc766,#e0973f);color:#2a1608;border:0;font-weight:800}
+.bk button.lk{flex:none;background:none;border:0;padding:0 4px;font-size:11px;color:var(--dim);text-decoration:underline;font-weight:400}
+.bk input{padding:8px 10px;font-size:12.5px}
+.bk .tn{font-size:10.5px;color:var(--dim);margin:6px 0 0;line-height:1.7}
+#bkmsg{font-size:11.5px;margin-top:6px;min-height:0}#bkmsg:empty{display:none}#bkmsg.ok{color:var(--pos)}#bkmsg.er{color:var(--neg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>📈 عملکرد معاملات</h1>
+    <div class="mon"><button id="nx" title="ماه بعد">›</button><b id="ml"></b><button id="pv" title="ماه قبل">‹</button></div>
+  </div>
+  <div class="seg" id="seg"><i></i><button class="on" data-t="a">📒 ژورنال روزانه</button><button data-t="b">📊 آمار و ریسک</button><button data-t="c">📅 سالانه</button></div>
+
+  <div id="A" class="pane">
+    <div class="kpis" id="kA"></div>
+    <div class="card">
+      <table>
+        <thead><tr><th style="text-align:right">روز</th><th>معامله ۱</th><th>معامله ۲</th><th>معامله ۳</th><th>جمع روز ($)</th><th>درصد</th><th>pip</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+      <p class="note">روی هر خانه کلیک کن تا پاپ‌آپ ثبت باز شود: سود یا ضرر، مبلغ و لات (پیش‌فرض 0.01). مبلغ را «خام» بنویس؛ کمیسیون خودکار کم می‌شود و همهٔ جمع‌ها و آمار از مبلغ نهایی حساب می‌شوند. با Enter ثبت می‌شود و اگر اول مبلغ <b>-</b> بنویسی، خودکار «ضرر» می‌شود.</p>
+    </div>
+  </div>
+
+  <div id="B" class="pane hide">
+    <div class="kpis" id="kB"></div>
+    <div class="card">
+      <h3>⚙️ تنظیمات این ماه</h3>
+      <div class="grid">
+        <label class="fld"><span>موجودی شروع ماه ($) <em id="s_mode" style="font-style:normal;color:var(--gold)"></em><button type="button" id="s_auto" class="lk">بازگشت به خودکار</button></span><input id="s_start" inputmode="decimal"></label>
+        <label class="fld">سرمایهٔ اولیه ($)<input id="s_cap" inputmode="decimal"></label>
+        <label class="fld">ارزش هر pip برای ۱ لات ($)<input id="s_pv" inputmode="decimal"></label>
+        <label class="fld">کمیسیون برای هر ۱ لات ($)<input id="s_cm" inputmode="decimal"></label>
+      </div>
+    </div>
+    <div id="res"></div>
+  </div>
+
+  <div id="C" class="pane hide">
+    <div class="kpis" id="kC"></div>
+    <div class="card">
+      <h3>⚙️ تنظیمات سال</h3>
+      <div class="grid">
+        <label class="fld">موجودی شروع سال ($)<input id="y_start" disabled></label>
+        <label class="fld">سرمایهٔ اولیه ($)<input id="y_cap" inputmode="decimal"></label>
+        <label class="fld">ارزش هر pip برای ۱ لات ($)<input id="y_pv" inputmode="decimal"></label>
+        <label class="fld">کمیسیون برای هر ۱ لات ($)<input id="y_cm" inputmode="decimal"></label>
+      </div>
+    </div>
+    <div id="resY"></div>
+  </div>
+
+  <div class="card bk">
+    <div class="hd"><b>پشتیبان‌گیری</b><span class="st hide" id="bkon">● وصل به ربات تلگرام <button class="lk" id="tgoff">قطع</button></span></div>
+    <div id="bkoff">
+      <div class="r"><input id="tgt" type="password" autocomplete="off" placeholder="توکن ربات تلگرام"><button class="pri" id="tgco" style="flex:none;padding:8px 16px">اتصال</button></div>
+      <p class="tn">در تلگرام با @BotFather ربات بسازید، به ربات /start بفرستید، توکن را اینجا بگذارید.</p>
+    </div>
+    <div class="r" style="margin-top:8px"><button class="pri hide" id="bksend">📤 ارسال به تلگرام</button><button id="bkdl">⬇️ دانلود</button><button id="bkup">⬆️ بارگذاری</button></div>
+    <input type="file" id="bkin" accept=".json,application/json,text/plain" style="display:none">
+    <div id="bkmsg"></div>
+  </div>
+</div>
+
+<div id="pop">
+  <div class="sgn"><button class="pos on" id="bp">سود +</button><button class="neg" id="bn">ضرر −</button></div>
+  <div class="row2"><label>مبلغ خام ($)<input id="am" inputmode="decimal" maxlength="7" placeholder="0"></label><label>لات<input id="lo" inputmode="decimal" maxlength="5" value="0.01"></label></div>
+  <div id="hn" style="font-size:11px;color:var(--dim);margin:-2px 0 10px;text-align:center;direction:ltr"></div>
+  <div class="act"><button id="nt">روز بدون معامله</button><button id="cl">پاک</button><button class="go" id="ok">ثبت ↵</button></div>
+</div>
+<script>
+const $=s=>document.querySelector(s), KEY='fxj-preview';
+const mem={};
+function ld(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return mem.s||null}
+function sv(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem.s=S};schedAuto()}
+const S=ld()||{set:{cap:200,sl:30,pv:10},m:{}};
+Object.values(S.m).forEach(x=>{if(x.manual===undefined)x.manual=x.start!==S.set.cap});
+const now=new Date();let Y=now.getFullYear(),M=now.getMonth();
+const mk=()=>Y+'-'+String(M+1).padStart(2,'0');
+function cur(){if(!S.m[mk()])S.m[mk()]={start:S.set.cap,d:{},manual:false};return S.m[mk()]}
+const fa=/[۰-۹]/g,ar=/[٠-٩]/g;
+function num(v){v=String(v).trim().replace(fa,d=>d.charCodeAt(0)-1776).replace(ar,d=>d.charCodeAt(0)-1632).replace('−','-').replace('٫','.');if(v.toLowerCase()==='n')return 'n';const x=parseFloat(v);return isNaN(x)?null:x}
+const f=(x,d=2)=>{const r=+x.toFixed(d);return (r>0?'+':'')+r.toFixed(d)};
+const cls=x=>x>0?'pos':x<0?'neg':'';
+const wdN=new Intl.DateTimeFormat('fa-IR',{weekday:'long'});
+
+function days(y=Y,mo=M){const out=[],n=new Date(y,mo+1,0).getDate(),key=y+'-'+String(mo+1).padStart(2,'0');
+  for(let i=1;i<=n;i++){const dt=new Date(y,mo,i),g=dt.getDay();if(g===0||g===6)continue;
+    out.push({k:key+'-'+String(i).padStart(2,'0'),md:String(mo+1).padStart(2,'0')+'/'+String(i).padStart(2,'0'),wd:wdN.format(dt)})}
+  return out}
+
+const mkey=(y,mo)=>y+'-'+String(mo+1).padStart(2,'0');
+const hasE=m=>!!m&&Object.values(m.d||{}).some(e=>e.t&&e.t.some(x=>String(x).trim()!==''));
+function startOf(y,mo){
+  const m=S.m[mkey(y,mo)];if(m&&m.manual)return m.start;
+  let yy=y,mm=mo;
+  for(let i=0;i<36;i++){mm--;if(mm<0){mm=11;yy--}
+    if(hasE(S.m[mkey(yy,mm)]))return calc(yy,mm).end}
+  return S.set.cap}
+function calc(yy=Y,mo=M){if(S.set.cm==null)S.set.cm=5;
+  const key=yy+'-'+String(mo+1).padStart(2,'0'),m=S.m[key]||(S.m[key]={start:S.set.cap,d:{},manual:false}),set=S.set,rows=days(yy,mo),all=[],st=startOf(yy,mo);let pl=0,pips=0,td=0,nt=0,rem=0,past=0,f1l=0,f1w=0,vol=0;const eq=[st],PW=[],PL=[],dn=new Date(),TK=dn.getFullYear()+'-'+String(dn.getMonth()+1).padStart(2,'0')+'-'+String(dn.getDate()).padStart(2,'0');
+  rows.forEach(r=>{const e=m.d[r.k]||{t:['','',''],lot:0.01},lts=lotsOf(e).map(x=>parseFloat(x)||0.01),v=e.t.map((x,i)=>{const g=num(x);return typeof g==='number'?+(g-lts[i]*set.cm).toFixed(2):g});
+    if(v[0]==='n'){r.nt=1;nt++;r.tot=null}
+    else{const ns=v.filter(x=>typeof x==='number');
+      if(ns.length){r.tot=ns.reduce((a,b)=>a+b,0);td++;all.push(...ns)}else r.tot=null}
+    let dp=0;
+    if(r.tot===null&&!r.nt){if(r.k>=TK)rem++;else past++}
+    v.forEach((x,i)=>{if(typeof x==='number'){const q=x/(lts[i]*set.pv);dp+=q;vol+=lts[i];if(x>0)PW.push(q);else if(x<0)PL.push(q)}});
+    if(typeof v[0]==='number'){if(v[0]<0)f1l++;else if(v[0]>0)f1w++}
+    if(r.tot!==null){r.pct=r.tot/st*100;r.pip=dp;pl+=r.tot;pips+=r.pip;eq.push(st+pl)}
+  });
+  const W=all.filter(x=>x>0),L=all.filter(x=>x<0),sw=W.reduce((a,b)=>a+b,0),sl=-L.reduce((a,b)=>a+b,0);
+  return{m,rows,pl,pips,td,nt,eq,start:st,end:st+pl,cnt:W.length+L.length,W,L,sw,sl,
+    wr:W.length+L.length?W.length/(W.length+L.length)*100:0,
+    aw:W.length?sw/W.length:0,al:L.length?sl/L.length:0,
+    pf:sl?sw/sl:(sw?Infinity:0),ex:(W.length+L.length)?pl/(W.length+L.length):0,rem,past,f1l,f1w,PW,PL,vol}}
+
+function drawKA(c){
+  const h=[
+   ['موجودی شروع ماه','$'+(+c.start).toFixed(2),''],
+   ['سود و زیان ماه','$'+f(c.pl),cls(c.pl)],
+   ['درصد ماه',f(c.pl/c.start*100)+'%',cls(c.pl)],
+   ['پایان ماه (موجودی)','$'+c.end.toFixed(2),cls(c.pl)]
+  ].map(a=>`<div class="k"><b class="${a[2]}">${a[1]}</b><small>${a[0]}</small></div>`).join('');
+  $('#kA').innerHTML=h;$('#kB').innerHTML=h}
+
+const lotsOf=e=>e.lots||[e.lot||0.01,e.lot||0.01,e.lot||0.01];
+function ent(k){const m=cur(),e=m.d[k]||(m.d[k]={t:['','',''],lots:[0.01,0.01,0.01]});if(!e.lots)e.lots=lotsOf(e).slice();return e}
+function cellHTML(e,i){
+  const g=num(e.t[i]),v=typeof g==='number'?+(g-(parseFloat(lotsOf(e)[i])||0.01)*(S.set.cm??5)).toFixed(2):g;
+  if(v==='n')return '<div class="cell n"><span class="vl">n</span></div>';
+  if(typeof v!=='number')return '<div class="cell e"></div>';
+  return `<div class="cell ${v>0?'w':v<0?'l':''}"><i class="sb">${v<0?'−':'+'}</i><span class="vl">${Math.abs(v).toFixed(2)}</span><i class="lt">${lotsOf(e)[i]}</i></div>`}
+function paint(c){
+  c.rows.forEach(r=>{const tr=document.querySelector(`tr[data-k="${r.k}"]`);if(!tr)return;
+    tr.classList.toggle('nt',!!r.nt);
+    const e=c.m.d[r.k]||{t:['','',''],lots:[0.01,0.01,0.01]};
+    tr.querySelectorAll('td.c').forEach((td,i)=>td.innerHTML=cellHTML(e,i));
+    const dash='<span style="color:var(--dim)">—</span>',e2=r.tot===null;
+    tr.querySelector('.tt').innerHTML=e2?dash:`<span class="${cls(r.tot)}">${f(r.tot)}</span>`;
+    tr.querySelector('.pc').innerHTML=e2?dash:`<span class="${cls(r.pct)}">${f(r.pct,1)}%</span>`;
+    tr.querySelector('.pp').innerHTML=e2?dash:`<span class="${cls(r.pip)}">${f(r.pip,1)}</span>`});
+  drawKA(c)}
+function buildA(){
+  const c=calc();
+  $('#tb').innerHTML=c.rows.map(r=>`<tr class="row" data-k="${r.k}"><td class="d">${r.md}<small>${r.wd}</small></td>`+
+    [0,1,2].map(i=>`<td class="c" data-i="${i}"></td>`).join('')+`<td class="tt"></td><td class="pc"></td><td class="pp"></td></tr>`).join('');
+  paint(c)}
+
+let pc=null,sg=1;
+function hint(){const g=parseFloat(String($('#am').value).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776)),l=parseFloat($('#lo').value)||0.01,c=l*(S.set.cm??5);
+  const t2=x=>Math.abs(x*100-Math.round(x*100))<1e-6?x.toFixed(2):x.toFixed(3),n=+(sg*g-c).toFixed(2);
+  $('#hn').textContent=isNaN(g)?'':'پس از کمیسیون: '+(n>0?'+':'')+t2(n)+'  (کمیسیون '+t2(c)+'$)'}
+function setSg(x){sg=x;hint();$('#bp').classList.toggle('on',x>0);$('#bn').classList.toggle('on',x<0)}
+function popOpen(td){
+  const k=td.closest('tr').dataset.k,i=+td.dataset.i,e=ent(k),v=num(e.t[i]);pc={k,i};
+  setSg(typeof v==='number'&&v<0?-1:1);
+  $('#am').value=typeof v==='number'?Math.abs(v):'';$('#lo').value=typeof v==='number'?lotsOf(e)[i]:0.01;
+  const p=$('#pop'),b=td.getBoundingClientRect();p.style.display='block';
+  p.style.top=(b.bottom+scrollY+10)+'px';p.style.left=Math.max(8,b.left+scrollX+b.width/2-116)+'px';
+  hint();$('#am').focus();$('#am').select()}
+function popClose(){$('#pop').style.display='none';pc=null}
+function popPut(fn){const e=ent(pc.k);fn(e,pc.i);sv();paint(calc());popClose()}
+function popSave(){
+  let a=$('#am').value.trim().replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776),x=sg;
+  if(/^-/.test(a)){x=-1;a=a.slice(1)}
+  const n=parseFloat(a);if(isNaN(n)){popClose();return}
+  popPut((e,i)=>{e.t[i]=(x<0?'-':'')+n;e.lots[i]=$('#lo').value.trim()||'0.01'})}
+$('#tb').addEventListener('click',ev=>{const td=ev.target.closest('td.c');if(td)popOpen(td)});
+$('#bp').onclick=()=>{setSg(1);$('#am').focus()};
+$('#bn').onclick=()=>{setSg(-1);$('#am').focus()};
+$('#am').oninput=e=>{const v=e.target.value;if(/^-/.test(v)){setSg(-1);e.target.value=v.slice(1)}else if(/^\+/.test(v)){setSg(1);e.target.value=v.slice(1)}};
+$('#am').addEventListener('input',hint);$('#lo').addEventListener('input',hint);
+$('#ok').onclick=popSave;
+$('#cl').onclick=()=>popPut((e,i)=>{e.t[i]=''});
+$('#nt').onclick=()=>popPut(e=>{e.t=['n','','']});
+$('#pop').onkeydown=e=>{if(e.key==='Enter')popSave();if(e.key==='Escape')popClose()};
+document.addEventListener('mousedown',e=>{if(pc&&!e.target.closest('#pop')&&!e.target.closest('td.c'))popClose()});
+
+function ring(p){const r=38,C=2*Math.PI*r;
+  return `<svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/><circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--gold)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 46 46)"/><text x="46" y="51" text-anchor="middle" fill="#f2e6c8" font-size="17" font-weight="800">${Math.round(p)}%</text></svg>`}
+
+function curve(eq){
+  if(eq.length<2)return '<p class="note">با ثبت اولین معامله، نمودار رشد حساب اینجا کشیده می‌شود.</p>';
+  const W=300,H=90,mn=Math.min(...eq),mx=Math.max(...eq),sp=(mx-mn)||1;
+  const P=eq.map((v,i)=>[i/(eq.length-1)*W,H-8-(v-mn)/sp*(H-16)]);
+  const line=P.map(p=>p.join(',')).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100px"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb648" stop-opacity=".35"/><stop offset="1" stop-color="#ffb648" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${line} ${W},${H}" fill="url(#g)"/><polyline points="${line}" fill="none" stroke="#ffb648" stroke-width="2.2" stroke-linejoin="round"/></svg>`}
+
+function statsHTML(c,pn){
+  const set=S.set,pa=x=>x.length?x.reduce((p,q)=>p+q,0)/x.length:0;
+  const T=(l,v,k='',sp=0,cr='')=>`<div class="k"${sp?' style="grid-column:span 2"':''}><b class="${k}">${v}</b><small>${l}</small>${cr}</div>`;
+  const lr=c.cnt?100-c.wr:0,sL=-c.sl,aL=-c.al;
+  const bw=c.W.length?f(Math.max(...c.W)):'—',bl=c.L.length?f(Math.min(...c.L)):'—';
+  const cr=(t,ttl)=>`<span class="cr" title="${ttl}">${t}</span>`,avd=c.td?(c.cnt/c.td).toFixed(2):'',avl=c.cnt?(c.vol/c.cnt).toFixed(2):'';
+  const big=`<div class="k"><b><span class="pos">${bw}</span><span style="color:var(--dim);margin:0 10px">|</span><span class="neg">${bl}</span></b><small>بزرگ‌ترین سود و ضرر تکی ($)</small></div>`;
+  return `
+  <div class="two">
+    <div class="card"><h3>🎯 نرخ برد</h3><div class="ring">${ring(c.wr)}<div>برد: <b>${c.W.length}</b><br>باخت: <b>${c.L.length}</b><br>نرخ باخت: <b>${lr.toFixed(1)}%</b></div></div></div>
+    <div class="card"><h3>💰 کیفیت سود و ضرر</h3><div class="ring" style="gap:0"><div style="width:100%">ضریب سود (Profit Factor): <b>${isFinite(c.pf)?c.pf.toFixed(2):'∞'}</b><br>امید ریاضی هر معامله: <b class="${cls(c.ex)}">$${f(c.ex)}</b><br>سود از ابتدا: <b class="${cls(c.end-set.cap)}">$${f(c.end-set.cap)} (${f((c.end-set.cap)/set.cap*100,1)}%)</b></div></div></div>
+  </div>
+  <div class="card"><h3>📈 رشد حساب در این ${pn}</h3>${curve(c.eq)}</div>
+  <div class="card"><h3>📋 آمار ${pn}</h3>
+    <div class="gl">روزها</div><div class="stg">${T('روزهای باقی‌مانده',c.rem)+T('روزهای معامله‌شده',c.td)+T('عدم معامله',c.nt)+T('گذشته و ثبت‌نشده',c.past)}</div>
+    <div class="gl">معاملات</div><div class="stg">${T('معاملات انجام‌شده',c.cnt,'',0,avd?cr('میانگین/روز '+avd,'میانگین تعداد معامله در هر روز معاملاتی'):'')+T('سود (تعداد)',c.W.length,'pos')+T('زیان (تعداد)',c.L.length,'neg')+T('مجموع حجم (لات)',c.vol.toFixed(2),'',0,avl?cr('میانگین '+avl,'میانگین لات هر معامله'):'')+T('وین ریت',c.wr.toFixed(1)+'%','pos')+T('لوز ریت',lr.toFixed(1)+'%','neg')+T('معامله اول سود',c.f1w,'pos')+T('معامله اول زیان',c.f1l,'neg')}</div>
+    <div class="gl">سود و زیان</div><div class="stg" style="margin:0">${T('جمع سودها','$'+f(c.sw),'pos')+T('جمع زیان‌ها','$'+sL.toFixed(2),'neg')+T('میانگین سودها','$'+c.aw.toFixed(2),'pos')+T('میانگین زیان‌ها','$'+aL.toFixed(2),'neg')+big+T('جمع pip',f(c.pips,1),cls(c.pips))+T('میانگین سود (pip)',f(pa(c.PW),1),'pos')+T('میانگین زیان (pip)',f(pa(c.PL),1),'neg')}</div>
+  </div>`}
+
+function drawB(){const c=calc();drawKA(c);$('#res').innerHTML=statsHTML(c,'ماه')}
+function buildB(){
+  const m=cur(),s=S.set;
+  const stEl=$('#s_start'),mode=()=>{$('#s_mode').textContent=m.manual?'(دستی)':'(خودکار از ماه قبل)';$('#s_auto').style.display=m.manual?'':'none'};
+  stEl.value=calc().start.toFixed(2);mode();
+  stEl.oninput=()=>{const v=num(stEl.value);if(typeof v==='number'){m.start=v;m.manual=true;sv();mode();drawB()}};
+  $('#s_auto').onclick=()=>{m.manual=false;sv();stEl.value=calc().start.toFixed(2);mode();drawB()};
+  bind('#s_cap',()=>s.cap,v=>s.cap=v);
+  bind('#s_pv',()=>s.pv,v=>s.pv=v||1);bind('#s_cm',()=>s.cm??5,v=>s.cm=v);
+  drawB()}
+
+function wk(a,b){let n=0;for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){const g=d.getDay();if(g&&g<6)n++}return n}
+function calcYear(y){
+  const set=S.set,now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),
+    TK=t0.getFullYear()+'-'+String(t0.getMonth()+1).padStart(2,'0')+'-'+String(t0.getDate()).padStart(2,'0');
+  let start=null,run=0,pl=0,pips=0,td=0,nt=0,vol=0,f1l=0,f1w=0,recP=0,recF=0;const W=[],L=[],PW=[],PL=[],eq=[];
+  for(let mo=0;mo<12;mo++){
+    if(!S.m[y+'-'+String(mo+1).padStart(2,'0')])continue;
+    const c=calc(y,mo);if(!(c.td||c.nt))continue;
+    if(start===null){start=c.start;run=start;eq.push(start)}
+    pl+=c.pl;pips+=c.pips;td+=c.td;nt+=c.nt;vol+=c.vol;f1l+=c.f1l;f1w+=c.f1w;
+    c.W.forEach(x=>W.push(x));c.L.forEach(x=>L.push(x));c.PW.forEach(x=>PW.push(x));c.PL.forEach(x=>PL.push(x));
+    c.rows.forEach(r=>{if(r.tot!==null){run+=r.tot;eq.push(run)}if(r.tot!==null||r.nt){r.k>=TK?recF++:recP++}})}
+  if(start===null){start=startOf(y,0);eq.push(start)}
+  const jan=new Date(y,0,1),dec=new Date(y,11,31),ye=new Date(t0);ye.setDate(ye.getDate()-1);
+  let rem=0,past=0;
+  if(y>now.getFullYear())rem=wk(jan,dec);else if(y===now.getFullYear()){rem=wk(t0,dec);past=wk(jan,ye)}else past=wk(jan,dec);
+  rem=Math.max(0,rem-recF);past=Math.max(0,past-recP);
+  const sw=W.reduce((a,b)=>a+b,0),sl=-L.reduce((a,b)=>a+b,0),n=W.length+L.length;
+  return{start,pl,pips,td,nt,eq,end:start+pl,cnt:n,W,L,sw,sl,wr:n?W.length/n*100:0,aw:W.length?sw/W.length:0,al:L.length?sl/L.length:0,
+    pf:sl?sw/sl:(sw?Infinity:0),ex:n?pl/n:0,rem,past,f1l,f1w,PW,PL,vol}}
+function drawC(){
+  const c=calcYear(Y);$('#y_start').value=c.start.toFixed(2);
+  $('#kC').innerHTML=[['موجودی شروع سال','$'+c.start.toFixed(2),''],['سود و زیان سال','$'+f(c.pl),cls(c.pl)],
+    ['درصد سال',f(c.start?c.pl/c.start*100:0)+'%',cls(c.pl)],['پایان سال (موجودی)','$'+c.end.toFixed(2),cls(c.pl)]]
+    .map(a=>`<div class="k"><b class="${a[2]}">${a[1]}</b><small>${a[0]}</small></div>`).join('');
+  $('#resY').innerHTML=statsHTML(c,'سال')}
+function buildC(){
+  const s=S.set;
+  bind('#y_cap',()=>s.cap,v=>s.cap=v,drawC);bind('#y_pv',()=>s.pv,v=>s.pv=v||1,drawC);bind('#y_cm',()=>s.cm??5,v=>s.cm=v,drawC);
+  drawC()}
+
+function bind(id,get,put,redraw=drawB){const el=$(id);el.value=get();el.oninput=()=>{const v=num(el.value);if(typeof v==='number'){put(v);sv();redraw()}}}
+function setMonth(){$('#ml').textContent=new Intl.DateTimeFormat('fa-IR-u-ca-gregory',tab==='c'?{year:'numeric'}:{month:'long',year:'numeric'}).format(new Date(Y,M,1));buildA();if(tab==='b')buildB();if(tab==='c')buildC()}
+let tab='a';
+const TABS=['a','b','c'];
+$('#seg').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;tab=b.dataset.t;
+  $('#seg').style.setProperty('--i',TABS.indexOf(tab));
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));
+  TABS.forEach(t=>$('#'+t.toUpperCase()).classList.toggle('hide',t!==tab));
+  setMonth()};
+$('#pv').onclick=()=>{if(tab==='c')Y--;else{M--;if(M<0){M=11;Y--}}setMonth()};
+$('#nx').onclick=()=>{if(tab==='c')Y++;else{M++;if(M>11){M=0;Y++}}setMonth()};
+setMonth();
+
+/* ===== Backup ===== */
+const TG=window.Telegram&&Telegram.WebApp;try{TG&&(TG.ready(),TG.expand())}catch(e){}
+const CK='fxj-tg';var autoT=null;
+const cfg=()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}};
+function bm(t,k){const m=$('#bkmsg');m.textContent=t;m.className=k||''}
+function bkText(){return JSON.stringify({app:'fx-journal',v:1,date:new Date().toISOString(),data:S})}
+function fname(){const d=new Date();return 'fx-journal-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json'}
+function bkView(){const c=cfg(),on=!!(c.token&&c.chat);$('#bkoff').classList.toggle('hide',on);$('#bkon').classList.toggle('hide',!on);$('#bksend').classList.toggle('hide',!on)}
+async function sendTG(silent){
+  const c=cfg();if(!c.token||!c.chat)return;
+  const fd=new FormData();fd.append('chat_id',c.chat);fd.append('caption','💾 پشتیبان ژورنال — '+new Date().toLocaleString('fa-IR'));
+  fd.append('document',new Blob([bkText()],{type:'application/json'}),fname());
+  try{const r=await fetch('https://api.telegram.org/bot'+c.token+'/sendDocument',{method:'POST',body:fd}),j=await r.json();
+    if(j.ok){bm('✅ پشتیبان در ربات ذخیره شد','ok');return true}
+    bm('ارسال نشد: '+(j.description||r.status),'er')}
+  catch(e){bm('اتصال به تلگرام برقرار نشد (اینترنت یا فیلترشکن).','er')}
+  return false}
+function schedAuto(){const c=cfg();if(!c.token||!c.chat)return;clearTimeout(autoT);autoT=setTimeout(()=>sendTG(true),30000)}
+$('#tgco').onclick=async()=>{
+  const t=$('#tgt').value.trim();if(!t){bm('توکن را وارد کنید.','er');return}
+  bm('در حال اتصال...');
+  try{const r=await fetch('https://api.telegram.org/bot'+t+'/getUpdates'),j=await r.json();
+    if(!j.ok){bm('توکن درست نیست.','er');return}
+    const u=[...j.result].reverse().find(x=>x.message&&x.message.chat&&x.message.chat.type==='private'),
+          id=u?u.message.chat.id:(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user?TG.initDataUnsafe.user.id:null);
+    if(!id){bm('اول در تلگرام به ربات خودتان /start بفرستید و دوباره «اتصال» را بزنید.','er');return}
+    localStorage.setItem(CK,JSON.stringify({token:t,chat:id}));$('#tgt').value='';bkView();await sendTG()}
+  catch(e){bm('اتصال به تلگرام برقرار نشد (اینترنت یا فیلترشکن).','er')}};
+$('#bksend').onclick=async()=>{clearTimeout(autoT);bm('در حال ارسال...');await sendTG()};
+$('#tgoff').onclick=()=>{try{localStorage.removeItem(CK)}catch(e){}bkView();bm('')};
+$('#bkdl').onclick=()=>{try{const u=URL.createObjectURL(new Blob([bkText()],{type:'application/json'})),a=document.createElement('a');
+  a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);bm('فایل ساخته شد.','ok')}
+  catch(e){bm('دانلود در این محیط ممکن نیست؛ از ربات استفاده کنید.','er')}};
+$('#bkup').onclick=()=>$('#bkin').click();
+$('#bkin').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{let o;try{o=JSON.parse(String(r.result))}catch(x){bm('فایل معتبر نیست.','er');return}
+    const d=o&&o.data&&o.data.m?o.data:o;if(!d||typeof d.m!=='object'||typeof d.set!=='object'){bm('این فایل پشتیبان این برنامه نیست.','er');return}
+    if(!confirm('اطلاعات فعلی با این پشتیبان جایگزین می‌شود. ادامه می‌دهید؟'))return;
+    try{localStorage.setItem('fxj-before-restore',JSON.stringify(S))}catch(x){}
+    Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,d);
+    Object.values(S.m).forEach(x=>{if(x.manual===undefined)x.manual=x.start!==S.set.cap});
+    sv();setMonth();bm('بازیابی انجام شد ✅','ok')};
+  r.readAsText(f);e.target.value=''};
+bkView();
+
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
