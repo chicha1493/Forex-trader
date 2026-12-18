@@ -109,6 +109,9 @@ tr.row.nt td.d{opacity:.5}
 .bk input{padding:8px 10px;font-size:12.5px}
 .bk .tn{font-size:10.5px;color:var(--dim);margin:6px 0 0;line-height:1.7}
 #bkmsg{font-size:11.5px;margin-top:6px;min-height:0}#bkmsg:empty{display:none}#bkmsg.ok{color:var(--pos)}#bkmsg.er{color:var(--neg)}
+td.c{outline:none}td.c:focus .cell{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(255,182,72,.45)}
+.wrap button:focus-visible,.wrap input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (hover:none){.kb{display:none}}
 </style>
 </head>
 <body>
@@ -127,6 +130,7 @@ tr.row.nt td.d{opacity:.5}
         <tbody id="tb"></tbody>
       </table>
       <p class="note">روی هر خانه کلیک کن تا پاپ‌آپ ثبت باز شود: سود یا ضرر، مبلغ و لات (پیش‌فرض 0.01). مبلغ را «خام» بنویس؛ کمیسیون خودکار کم می‌شود و همهٔ جمع‌ها و آمار از مبلغ نهایی حساب می‌شوند. با Enter ثبت می‌شود و اگر اول مبلغ <b>-</b> بنویسی، خودکار «ضرر» می‌شود.</p>
+      <p class="note kb">⌨️ کیبورد: <b>← → ↑ ↓</b> جابه‌جایی بین خانه‌ها و بخش‌ها · <b>Enter</b> باز کردن خانه و دوباره Enter برای ثبت · <b>Esc</b> انصراف · داخل پاپ‌آپ <b>↑</b> سود و <b>↓</b> ضرر · مبلغ خالی + Enter = پاک‌کردن، <b>n</b> + Enter = روز بدون معامله · <b>PageUp / PageDown</b> ماه قبل/بعد</p>
     </div>
   </div>
 
@@ -179,6 +183,7 @@ tr.row.nt td.d{opacity:.5}
 <script>
 const $=s=>document.querySelector(s), KEY='fxj-preview';
 const mem={};
+let kc={r:0,i:0},kcMoved=false;
 function ld(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return mem.s||null}
 function sv(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem.s=S};schedAuto()}
 const S=ld()||{set:{cap:200,sl:30,pv:10},m:{}};
@@ -252,27 +257,31 @@ function paint(c){
 function buildA(){
   const c=calc();
   $('#tb').innerHTML=c.rows.map(r=>`<tr class="row" data-k="${r.k}"><td class="d">${r.md}<small>${r.wd}</small></td>`+
-    [0,1,2].map(i=>`<td class="c" data-i="${i}"></td>`).join('')+`<td class="tt"></td><td class="pc"></td><td class="pp"></td></tr>`).join('');
-  paint(c)}
+    [0,1,2].map(i=>`<td class="c" data-i="${i}" tabindex="-1"></td>`).join('')+`<td class="tt"></td><td class="pc"></td><td class="pp"></td></tr>`).join('');
+  const n=new Date();
+  if(!kcMoved&&Y===n.getFullYear()&&M===n.getMonth()){const tk=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'),ti=c.rows.findIndex(r=>r.k>=tk);kc.r=ti<0?c.rows.length-1:ti}
+  paint(c);const t=curTd();if(t)t.tabIndex=0}
 
-let pc=null,sg=1;
+let pc=null,sg=1,pcTd=null;
 function hint(){const g=parseFloat(String($('#am').value).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776)),l=parseFloat($('#lo').value)||0.01,c=l*(S.set.cm??5);
   const t2=x=>Math.abs(x*100-Math.round(x*100))<1e-6?x.toFixed(2):x.toFixed(3),n=+(sg*g-c).toFixed(2);
   $('#hn').textContent=isNaN(g)?'':'پس از کمیسیون: '+(n>0?'+':'')+t2(n)+'  (کمیسیون '+t2(c)+'$)'}
 function setSg(x){sg=x;hint();$('#bp').classList.toggle('on',x>0);$('#bn').classList.toggle('on',x<0)}
 function popOpen(td){
-  const k=td.closest('tr').dataset.k,i=+td.dataset.i,e=ent(k),v=num(e.t[i]);pc={k,i};
+  const k=td.closest('tr').dataset.k,i=+td.dataset.i,e=ent(k),v=num(e.t[i]);pc={k,i};pcTd=td;
   setSg(typeof v==='number'&&v<0?-1:1);
   $('#am').value=typeof v==='number'?Math.abs(v):'';$('#lo').value=typeof v==='number'?lotsOf(e)[i]:0.01;
   const p=$('#pop'),b=td.getBoundingClientRect();p.style.display='block';
   p.style.top=(b.bottom+scrollY+10)+'px';p.style.left=Math.max(8,b.left+scrollX+b.width/2-116)+'px';
   hint();$('#am').focus();$('#am').select()}
-function popClose(){$('#pop').style.display='none';pc=null}
-function popPut(fn){const e=ent(pc.k);fn(e,pc.i);sv();paint(calc());popClose()}
+function popClose(back){$('#pop').style.display='none';pc=null;const t=pcTd;pcTd=null;if(back&&t&&t.isConnected)t.focus()}
+function popPut(fn){const e=ent(pc.k);fn(e,pc.i);sv();paint(calc());popClose(true)}
 function popSave(){
   let a=$('#am').value.trim().replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776),x=sg;
   if(/^-/.test(a)){x=-1;a=a.slice(1)}
-  const n=parseFloat(a);if(isNaN(n)){popClose();return}
+  if(a.toLowerCase()==='n'){popPut(e=>{e.t=['n','','']});return}
+  if(a===''){popPut((e,i)=>{e.t[i]=''});return}
+  const n=parseFloat(a);if(isNaN(n)){popClose(true);return}
   popPut((e,i)=>{e.t[i]=(x<0?'-':'')+n;e.lots[i]=$('#lo').value.trim()||'0.01'})}
 $('#tb').addEventListener('click',ev=>{const td=ev.target.closest('td.c');if(td)popOpen(td)});
 $('#bp').onclick=()=>{setSg(1);$('#am').focus()};
@@ -282,7 +291,11 @@ $('#am').addEventListener('input',hint);$('#lo').addEventListener('input',hint);
 $('#ok').onclick=popSave;
 $('#cl').onclick=()=>popPut((e,i)=>{e.t[i]=''});
 $('#nt').onclick=()=>popPut(e=>{e.t=['n','','']});
-$('#pop').onkeydown=e=>{if(e.key==='Enter')popSave();if(e.key==='Escape')popClose()};
+$('#pop').onkeydown=e=>{
+  if(e.key==='Enter'){e.preventDefault();if(!e.repeat)popSave()}
+  else if(e.key==='Escape'){e.preventDefault();popClose(true)}
+  else if(e.key==='ArrowUp'){e.preventDefault();setSg(1)}
+  else if(e.key==='ArrowDown'){e.preventDefault();setSg(-1)}};
 document.addEventListener('mousedown',e=>{if(pc&&!e.target.closest('#pop')&&!e.target.closest('td.c'))popClose()});
 
 function ring(p){const r=38,C=2*Math.PI*r;
@@ -368,6 +381,41 @@ $('#seg').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;tab=b.da
 $('#pv').onclick=()=>{if(tab==='c')Y--;else{M--;if(M<0){M=11;Y--}}setMonth()};
 $('#nx').onclick=()=>{if(tab==='c')Y++;else{M++;if(M>11){M=0;Y++}}setMonth()};
 setMonth();
+
+/* ===== Keyboard navigation ===== */
+function curTd(){const rows=$('#tb').rows;if(!rows.length)return null;const r=rows[Math.max(0,Math.min(kc.r,rows.length-1))];return r.cells[1+Math.max(0,Math.min(kc.i,2))]||null}
+function focusCell(center){const t=curTd();if(!t)return;t.focus({preventScroll:true});t.scrollIntoView({block:center?'center':'nearest',inline:'nearest'})}
+$('#tb').addEventListener('focusin',e=>{const td=e.target.closest&&e.target.closest('td.c');if(!td)return;
+  const tr=td.parentElement;kc.r=tr.sectionRowIndex;kc.i=+td.dataset.i;kcMoved=true;
+  $('#tb').querySelectorAll('td.c[tabindex="0"]').forEach(x=>{if(x!==td)x.tabIndex=-1});td.tabIndex=0});
+function stops(){return[...document.querySelectorAll('.wrap button,.wrap input,.wrap td.c')].filter(el=>{
+  if(el.disabled||el.type==='file')return false;const r=el.getBoundingClientRect();
+  return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'})}
+function pick(from,dir){
+  const a=from.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+  for(const el of stops()){if(el===from)continue;
+    const r=el.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;let p,q;
+    if(dir==='L'||dir==='R'){if(dir==='L'?dx>-4:dx<4)continue;if(Math.abs(dy)>Math.max(a.height,r.height)*.7)continue;p=Math.abs(dx);q=Math.abs(dy)}
+    else{if(dir==='U'?dy>-4:dy<4)continue;p=Math.abs(dy);q=Math.abs(dx)}
+    const sc=p+q*2;if(sc<bs){bs=sc;best=el}}
+  return best}
+function go(el,center){if(!el)return;if(el.matches('td.c')){el.focus({preventScroll:true});el.scrollIntoView({block:center?'center':'nearest'})}else{el.focus();if(el.select&&el.tagName==='INPUT')el.select()}}
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+  if($('#pop').style.display==='block')return;
+  const t=e.target,K=e.key,inTb=!!(t.closest&&t.closest('#tb'));
+  if(K==='PageUp'||K==='PageDown'){e.preventDefault();(K==='PageDown'?$('#nx'):$('#pv')).click();if(inTb)focusCell();return}
+  if(K==='Enter'&&t.matches&&t.matches('td.c')){e.preventDefault();if(!e.repeat)popOpen(t);return}
+  const D={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[K];if(!D)return;
+  if(t===document.body||t===document.documentElement){e.preventDefault();if(tab==='a'&&curTd())focusCell(true);else go(stops()[0]);return}
+  if(t.tagName==='INPUT'){ // داخل فیلد: بالا/پایین همیشه جابه‌جا می‌کند؛ چپ/راست فقط وقتی مکان‌نما به لبه رسیده
+    if(D==='L'||D==='R'){const v=t.value,s=t.selectionStart,en=t.selectionEnd,full=!v||(s===0&&en===v.length);
+      if(!(full||(D==='L'&&s===0&&en===0)||(D==='R'&&s===v.length&&en===v.length)))return}}
+  if(t.id==='nx'||t.id==='pv'){if(D==='R'){e.preventDefault();$('#nx').click();return}if(D==='L'){e.preventDefault();$('#pv').click();return}}
+  let nx=pick(t,D);if(!nx)return;e.preventDefault();
+  if(nx.matches('td.c')&&!t.matches('td.c')){const h=curTd();if(h)nx=h}
+  go(nx);
+  if((D==='L'||D==='R')&&t.closest('#seg')&&nx.closest('#seg'))nx.click()});
 
 /* ===== Backup ===== */
 const TG=window.Telegram&&Telegram.WebApp;try{TG&&(TG.ready(),TG.expand())}catch(e){}
